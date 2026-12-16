@@ -1,36 +1,25 @@
 import os
 import asyncio
-import random
-import statistics
 from telegram import Update
-from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
 
 TOKEN = os.environ.get("BOT_TOKEN")
 
-def get_crash_history(platform="linbet", count=20):
-    return [round(random.uniform(1.0, 25.0), 2) for _ in range(count)]
-
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("أهلا! أنا بوت Crash 📊\nاكتب /crash باش تشوف إحصائيات\nاكتب /crash linbet")
-
-async def crash(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    platform = context.args[0].lower() if context.args else "linbet"
-    history = get_crash_history(platform, 20)
-    avg = round(statistics.mean(history), 2)
-    mx = max(history)
-    over2 = sum(1 for x in history if x >= 2.0)
-    over10 = sum(1 for x in history if x >= 10.0)
-    text = f"📊 Crash - {platform.upper()}\n\n🎲 آخر 10: {' | '.join([str(x)+'x' for x in history[:10]])}\n\n📈 المتوسط: {avg}x\n🔥 أعلى: {mx}x\n✅ فوق 2x: {over2}/20\n🚀 فوق 10x: {over10}/20\n\n⚠️ اللعبة عشوائية."
-    await update.message.reply_text(text)
+    await update.message.reply_text("Bot is running!")
 
 async def echo(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(update.message.text)
+    await update.message.reply_text(f"You said: {update.message.text}")
+
+async def crash(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Crashing...")
+    os._exit(1)
 
 if __name__ == "__main__":
+    asyncio.set_event_loop(asyncio.new_event_loop())
     app = ApplicationBuilder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("crash", crash))
-    from telegram.ext import MessageHandler, filters
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, echo))
- print("Bot is running...")
-asyncio.set_event_loop(asyncio.new_event_loop() app.run_polling()
+    print("Bot is running...")
+    app.run_polling()
